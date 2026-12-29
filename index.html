@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>工作節點現場紀錄</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e9f1f8);--sub:light-dark(#4c5f74,#a5b7c9);--line:light-dark(#cfdbe5,#2b3f56);--soft:light-dark(#edf5fa,#14263b);--sky:light-dark(#4fb3e8,#1b5f86);--on:#ffc000;--plan:#00b050;--warn:light-dark(#b23c00,#ff9c62)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding-bottom:96px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.w{max-width:1000px;margin:auto;padding-inline:16px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#who,#hb{margin-top:10px;font-size:14px;min-height:36px;background:transparent;border-color:currentColor;color:inherit}
+#foot.bad{background:light-dark(#ffe3dc,#4a1a10)}#foot.bad #st{color:light-dark(#8f1d00,#ffb9a3);font-weight:700;font-size:15px}
+dialog input:not([type=date]){min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 10px;width:190px;font-size:16px}dialog .by{margin:0}#hs{max-height:84vh;overflow:auto}.hi{border-top:1px solid var(--line);padding:10px 0}.hi p{margin:0 0 4px}.hi button{font-size:14px}dialog .by{color:var(--sub);font-size:14px;margin:0 0 10px}
+</style></head><body>
+<style>
+header{background:var(--sky);padding:18px 0 14px}h1{font-size:26px;line-height:1.15;margin:0 0 2px}header p{margin:0}
+.seg{display:flex;gap:6px;margin-top:12px}.seg button{flex:1;font-weight:600;padding:6px 4px;border-color:transparent}
+.seg button[aria-pressed=true],#fl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+.r{display:flex;gap:8px;align-items:center}.r+.r,#fl{margin-top:8px}
+#mode{display:flex;flex:1}#mode button{flex:1;border-radius:0;padding-inline:4px}#mode button:first-child{border-radius:8px 0 0 8px}#mode button:last-child{border-radius:0 8px 8px 0;border-left:0}
+#mode button[aria-pressed=true]{background:var(--on);color:#10223a;font-weight:700}
+input[type=date]{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;width:150px;font-size:16px}
+#fl{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}#fl button{flex:none}#fl b{color:var(--warn);margin-left:4px}#fl [aria-pressed=true] b{color:inherit}
+</style>
+<header><div class="w"><h1>工作節點現場紀錄</h1><p id="sum">載入中</p><button id="who" hidden></button> <button id="hb" hidden>修改紀錄</button><div class="seg" id="tabs"></div></div></header>
+<div id="bar"><div class="w"><div class="r"><input type="date" id="day" aria-label="要記的日期"><div id="mode"><button id="mS">記開始</button><button id="mE">記完成</button></div></div><div id="fl"></div></div></div>
+<style>
+h2{font-size:20px;margin:22px 0 4px}.c{padding:14px 0;border-bottom:1px solid var(--line)}.c h3{font-size:17px;margin:0;line-height:1.35}
+.c p{margin:2px 0 8px;color:var(--sub);font-size:15px}.c .due{color:var(--warn);font-weight:600}
+.h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.h button{flex:none;font-size:15px}
+.g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.g.one{grid-template-columns:1fr}
+.u{padding:5px 2px;min-height:58px;line-height:1.25;background:var(--soft);font-size:14px}.u b{display:block;font-size:15px}
+.f{background:var(--on)!important;border-color:var(--on);color:#10223a!important}
+.b{position:relative;height:22px;background:var(--soft);margin-bottom:8px;border-radius:3px;overflow:hidden}.b i{position:absolute;height:9px;top:1px;background:var(--plan)}.b i.a{top:12px;background:var(--on)}.b u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.s{display:flex;flex-wrap:wrap;gap:6px}.none{color:var(--sub);font-size:14px;margin:12px 0}
+#foot{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0;z-index:6}#foot .w{display:flex;gap:12px;align-items:center}#st{flex:1;font-size:14px;color:var(--sub);line-height:1.35}
+.k{background:var(--ink);color:var(--bg);font-weight:700;border-color:var(--ink)}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;z-index:9}#toast span{flex:1}#toast button{background:transparent;border-color:currentColor}
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(420px,calc(100vw - 32px));padding:20px}dialog::backdrop{background:#0009}dialog h2{margin:0 0 12px}dialog label{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}dialog .s button{flex:1 1 40%}#er{color:var(--warn);margin:0 0 8px}
+</style>
+<main class="w" id="m"></main>
+<div id="foot"><div class="w"><div id="st" role="status">連線中</div><button class="k" id="ex">匯出 Excel</button></div></div>
+<div id="toast" hidden role="status"><span id="tt"></span><button id="un">復原</button></div>
+<dialog id="dg"><h2 id="dt"></h2><label>開始日期<input type="date" id="ds"></label><label>完成日期<input type="date" id="de"></label><p class="by" id="by"></p><p id="er"></p><div class="s"><button class="k" id="ok">儲存</button><button id="cl">清空</button><button id="rs">還原成原表</button><button id="hc">修改紀錄</button><button id="no">取消</button></div></dialog>
+<dialog id="lg"><h2>開始記錄</h2><label>你的名字<input id="ln" maxlength="20" autocomplete="name"></label><label id="ll">共用密碼<input id="lp" type="password" autocomplete="off"></label><p id="le" style="color:var(--warn);margin:0 0 8px"></p><div class="s"><button class="k" id="lo">進入</button></div></dialog>
+<dialog id="hs"><h2 id="hh"></h2><div id="hl"></div><div class="s"><button class="k" id="hx">關閉</button></div></dialog>
+<dialog id="cf"><h2>這一格兩個人記的不一樣</h2><p id="ct"></p><div class="s"><button id="cs"></button><button id="cm"></button></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);let T=[],M={};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const loc=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>loc(new Date()),md=s=>s?s.slice(5).replace('-','/'):'',rg=(s,e)=>md(s)+(e?'~'+md(e):'');
+const D0='2026-11-15',D1='2027-07-31',dn=s=>Math.round((Date.parse(s)-Date.parse(D0))/864e5),ND=dn(D1)+1;
+const good=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s);
+let ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+let pend=ls.get('pend',{}),srv={},ver=0,seen=0,me=ls.get('me',{n:'',c:''}),err='',last='',ui=ls.get('ui',{tab:0,fl:'due'}),mode='s',picked=null,auth=false,ready=false,note='連線中',busy=false,parts=null,safe=true;
+const day=()=>picked||today();
+const rec=id=>pend[id]||srv[id];
+function orig(o){const m=/^(\d+)\/(\d+)(?:~(\d+)\/(\d+))?$/.exec(o);if(!m)return{s:null,e:null};const f=(a,b)=>(+a>=8?2026:2027)+'-'+a.padStart(2,'0')+'-'+b.padStart(2,'0');return{s:f(m[1],m[2]),e:m[3]?f(m[3],m[4]):null}}
+const uid=(t,k,c)=>`s${t.n}-r${k.r}-${c}`,gid=(t,k)=>`s${t.n}-r${k.r}`;
+function uv(t,k,u){const r=rec(uid(t,k,u[0]));return r&&!r.reset?{s:good(r.s)?r.s:null,e:good(r.e)?r.e:null,mine:1}:{...orig(u[2]),raw:u[2]}}
+function gv(t,k){const r=rec(gid(t,k));return r&&!r.reset&&Array.isArray(r.g)?r.g.filter(x=>x&&good(x.s)).map(x=>({s:x.s,e:good(x.e)?x.e:null})):k.o.map(x=>({s:x[0],e:x[1]}))}
+function due(t,k){if(!k.r)return false;const d=today();if(t.inn)return k.ps.length&&k.ps[0]<=d&&k.u.some(u=>!uv(t,k,u).s);return k.pg.filter(x=>x[0]<=d).length>gv(t,k).length}
+const dueN=(t,f)=>f.t.filter(k=>due(t,k)).length;
+function card(t,fi,ki){const f=t.fl[fi],k=f.t[ki],id=`${fi}.${ki}`,d=due(t,k)?'<span class="due">　該開工，還沒填</span>':'';
+ if(t.inn){const n=k.u.length;
+  return `<div class="c" data-k="${id}"><div class="h"><h3>${esc(k.n)}</h3>${n>1?`<button data-all>${mode==='s'?'整層開始':'整層完成'}</button>`:''}</div><p>預定 ${esc(k.p||'未排')}${d}</p><div class="g${n>1?'':' one'}">`+k.u.map((u,i)=>{const v=uv(t,k,u);return `<button class="u${v.s?' f':''}" data-u="${i}"><b>${esc(u[1])}</b>${v.s?md(v.s)+(v.e?'<br>~'+md(v.e):''):(v.raw==='/'?'/':'未填')}</button>`}).join('')+'</div></div>'}
+ const w0=Math.max(0,Math.min(ND-78,dn(today())-38)),g=gv(t,k),pc=(a,b,c)=>{const x=Math.max(0,dn(a)-w0),y=Math.min(77,dn(b||a)-w0);return y<x?'':`<i class="${c}" style="left:${x/.78}%;width:${(y-x+1)/.78}%"></i>`},n=dn(today())-w0;
+ return `<div class="c" data-k="${id}"><h3>${esc(k.n)}</h3><p>預定 ${k.pg.length?k.pg.map(x=>rg(...x)).join('、'):'未排'}${d}${k.g?`<br>原表「實際」列有綠色 ${k.g.map(x=>rg(...x)).join('、')}，沒有當成實際日期`:''}</p><div class="b">${k.pg.map(x=>pc(x[0],x[1],'')).join('')}${g.map(x=>pc(x.s,x.e,'a')).join('')}${n>=0&&n<78?`<u style="left:${n/.78}%"></u>`:''}</div><div class="s">${g.map((x,i)=>`<button class="f" data-g="${i}">實際 ${rg(x.s,x.e)}${x.e?'':' 開始'}</button>`).join('')}${mode==='s'?(g.some(x=>!x.e)?'':`<button data-add>${g.length?'再記一段開始':'記開始'} ${md(day())}</button>`):(g.some(x=>!x.e)?`<button data-end>記完成 ${md(day())}</button>`:'')}</div></div>`}
+function draw(){const t=T[ui.tab]||T[0];if(!t){$('sum').textContent='登入後會顯示';$('bar').hidden=$('ex').hidden=true;return stat()}$('bar').hidden=$('ex').hidden=false;
+ $('tabs').innerHTML=T.map((x,i)=>[x,i]).sort((a,b)=>a[0].k.slice(-1).localeCompare(b[0].k.slice(-1))||b[0].inn-a[0].inn).map(([x,i])=>`<button data-i="${i}" aria-pressed="${i===ui.tab}">${x.k.slice(-1)} ${x.k.slice(0,-2)}</button>`).join('');
+ const vis=t.fl.filter(f=>!f.hid),tot=vis.reduce((a,f)=>a+dueN(t,f),0);
+ if(ui.fl!=='due'&&!t.fl.some(f=>f.f===ui.fl))ui.fl='due';
+ const sx=$('fl').scrollLeft;
+ $('fl').innerHTML=`<button data-f="due" aria-pressed="${ui.fl==='due'}">該開工未填<b>${tot}</b></button>`+[...vis,...t.fl.filter(f=>f.hid)].map(f=>`<button data-f="${f.f}" aria-pressed="${ui.fl===f.f}">${f.f}${f.hid?'（原表隱藏）':dueN(t,f)?`<b>${dueN(t,f)}</b>`:''}</button>`).join('');$('fl').scrollLeft=sx;if(first){first=0;const p=$('fl').querySelector('[aria-pressed=true]');$('fl').scrollLeft=p.offsetLeft-$('fl').offsetLeft-60}
+ $('sum').textContent=`${t.k.slice(-1)}棟${t.k.slice(0,-2)}：預定日已到、實際還沒填的有 ${tot} 項`;
+ $('mS').setAttribute('aria-pressed',mode==='s');$('mE').setAttribute('aria-pressed',mode==='e');if(document.activeElement!==$('day'))$('day').value=day();
+ let h='';t.fl.forEach((f,fi)=>{const all=ui.fl===f.f;if(!all&&(ui.fl!=='due'||f.hid))return;const ks=f.t.map((k,i)=>i).filter(i=>f.t[i].r&&(all||due(t,f.t[i])||keep.has(gid(t,f.t[i]))));if(ks.length)h+=`<h2>${f.f}</h2>`+ks.map(i=>card(t,fi,i)).join('');const no=f.t.filter(k=>!k.r);if(all&&no.length)h+=`<p class="none">原表沒有「實際」列，所以不能記：${no.map(k=>esc(k.n)+(k.p?`（預定 ${esc(k.p)}）`:k.pg&&k.pg.length?`（預定 ${k.pg.map(x=>rg(...x)).join('、')}）`:'')).join('、')}</p>`});
+ $('m').innerHTML=h||'<p class="none">這一區目前沒有「該開工但沒填」的項目。</p>';stat()}
+const keep=new Set();let first=1;
+function val(r){return r.reset?{reset:true}:r.g?{g:r.g}:{s:r.s||null,e:r.e||null}}
+const waiting=()=>Object.keys(pend).filter(i=>!pend[i].c&&!pend[i].x),clash=()=>Object.keys(pend).filter(i=>pend[i].c);
+function stat(){const n=waiting().length,c=clash().length,x=Object.keys(pend).length-n-c,keepMsg=safe?'先存在這支裝置，還沒交出去':'還沒存好，請不要關閉頁面';
+ const bad=!!(n&&(err||!auth))||c>0||x>0||!!(err&&!n);$('foot').classList.toggle('bad',bad);
+ $('st').textContent=c?c+' 筆跟別人記的不一樣，請選擇':x?x+' 筆存不進去，請截圖告訴管理的人':n?(err?err+'。'+n+' 筆'+keepMsg:auth?'儲存中，還有 '+n+' 筆':'還沒登入。'+n+' 筆'+keepMsg):err||note;
+ $('who').hidden=!me.n;$('hb').hidden=!auth;$('who').textContent='記錄人：'+me.n+'（更改）'}
+function put(ch,msg){const old={};for(const id in ch){const p=rec(id),q=pend[id];old[id]=p?val(p):{reset:true};pend[id]={...val(ch[id]),b:q?q.b:(srv[id]?srv[id].r:0)};keep.add(id.split('-').slice(0,2).join('-'))}
+ safe=ls.set('pend',pend);draw();toast(msg,old);flush()}
+let tm;function toast(m,old){$('tt').textContent=m;$('un').hidden=!old;$('un').onclick=()=>{$('toast').hidden=true;put(old,'已復原');$('un').hidden=true};$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,old?7000:6000)}
+const inG=!!(self.google&&google.script),API='https://script.google.com/macros/s/AKfycbx0aVKGGIOTB1V_Rg4vj58oz8j4ju16Nml9uykY1yP71q4GTYHyzyo2nru6dFngpETc1A/exec';
+const api=async(fn,...a)=>{if(inG)return apiG(fn,...a);if(fn==='apiSave')return post(fn,a,60000);for(let i=0;;i++)try{return await post(fn,a,i<2?15000:40000)}catch(e){if(i>1)throw e;await new Promise(r=>setTimeout(r,600))}};
+const post=async(fn,a,ms)=>{const c=new AbortController,w=setTimeout(()=>c.abort(),ms);try{const r=await fetch(self.API_TEST||API,{method:'POST',credentials:'omit',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify({f:fn,a}),signal:c.signal});if(!r.ok)throw new Error('http');const j=await r.json();if(j.err==='server')throw new Error('server');return j}finally{clearTimeout(w)}};
+const apiG=(fn,...a)=>new Promise((ok,no)=>{const w=setTimeout(()=>no(new Error('timeout')),60000);
+ google.script.run.withSuccessHandler(x=>{clearTimeout(w);try{ok(JSON.parse(x))}catch(e){no(e)}}).withFailureHandler(e=>{clearTimeout(w);no(e)})[fn](...a)});
+let linked=false;const WHY={get code(){return linked?'這個連結已經失效，請跟管理的人要新的連結':'密碼不對'},nopw:'管理的人還沒設定共用密碼',setup:'管理的人還沒完成設定',busy:'太多人同時在存，稍後會自動再試',name:'請填名字'};
+function refuse(r){err=WHY[r.err]||'存不進去';if(r.err==='code'||r.err==='name'||r.err==='nopw'||r.err==='setup'){auth=false;login(err)}stat()}
+async function flush(){if(busy||!auth)return;const ids=waiting().slice(0,50);if(!ids.length)return stat();busy=true;let again=false;stat();
+ const sent=ids.map(id=>pend[id]);
+ try{const r=await api('apiSave',me.c,me.n,JSON.stringify(ids.map(id=>({id,v:val(pend[id]),b:pend[id].b}))));
+  if(r.err)refuse(r);else{err='';seen=Math.max(seen,r.v);last=r.at.slice(11,16);note='全部已儲存 '+last;
+   for(const q of r.res){const i=ids.indexOf(q.id),same=pend[q.id]===sent[i];
+    if(q.ok){srv[q.id]=q.rec;if(same)delete pend[q.id];else if(pend[q.id])pend[q.id].b=q.rec.r}
+    else if(q.conflict){if(q.rec)srv[q.id]=q.rec;else delete srv[q.id];if(pend[q.id])pend[q.id].c=1}
+    else if(pend[q.id])pend[q.id].x=1}
+   safe=ls.set('pend',pend);again=true;if(!$('dg').open)draw();else stat();ask()}
+ }catch(e){err='目前連不上';stat()}
+ busy=false;if(again&&waiting().length)flush()}
+let pulling=false;
+async function pull(){if(pulling||!me.c)return false;pulling=true;let good=false;
+ try{const r=await api('apiList',me.c,ready?ver:-1);
+  if(r.err)refuse(r);else{if(!T.length){const q=await api('apiData',me.c);if(q.err)throw q;({tabs:T,M}=JSON.parse(q.d))}good=auth=true;err='';if(!r.same&&r.v>=seen){srv=r.recs;ver=seen=r.v}
+   if(!ready){ready=true;note='已連上，記了會自動儲存'}if(!r.same&&!$('dg').open)draw();else stat()}
+ }catch(e){if(!ready||waiting().length)err='目前連不上';else note='目前連不上，看到的可能不是最新的';stat()}
+ pulling=false;if(good){flush();ask()}return good}
+const back=(id,s)=>{if(/^（(原表|照原表)）$/.test(s))return{reset:true};const g=s==='（清空）'?[]:s.split('、').map(x=>{const m=/^(\d{4}-\d\d-\d\d)(?:～(\d{4}-\d\d-\d\d)| 開始)$/.exec(x);return m&&{s:m[1],e:m[2]||null}});if(g.includes(null))return null;return /-[A-Z]+$/.test(id)?g[0]||{s:null,e:null}:{g}};
+const nice=s=>s.replace(/\d{4}-(\d\d)-(\d\d)/g,'$1/$2').replace(/[（）]/g,'');
+async function hist(id){$('hh').textContent=id?'這一格的修改紀錄':'最近的修改紀錄';$('hl').textContent='讀取中';if(!$('hs').open)$('hs').showModal();
+ try{const r=await api('apiHist',me.c,id||'');if(r.err)throw r;$('hl').textContent=r.h.length?'':'還沒有人修改過。';
+  for(const x of r.h){const d=document.createElement('div'),p=document.createElement('p'),q=document.createElement('p'),b=document.createElement('button');d.className='hi';q.className='by';let w=x.id;try{w=name(x.id)}catch(e){}
+   p.textContent=(id?'':w+'：')+nice(x.a)+' → '+nice(x.b);q.textContent=x.n+'，'+x.t.slice(5,16).replace('-','/');d.append(p,q);const v=back(x.id,x.a);
+   if(v){b.textContent='改回「'+nice(x.a)+'」';b.onclick=()=>{$('hs').close();put({[x.id]:v},w+' 已改回 '+nice(x.a))};d.append(b)}$('hl').append(d)}
+ }catch(e){$('hl').textContent='讀不到，請確認網路後再試一次。'}}
+$('hx').onclick=()=>$('hs').close();$('hs').addEventListener('close',()=>setTimeout(ask,0));$('hb').onclick=()=>hist();
+function login(m){$('ll').hidden=linked;$('ln').value=me.n;$('lp').value=me.c;$('le').textContent=m||'';if(!$('lg').open){if($('dg').open)$('dg').close();$('lg').showModal()}}
+$('lg').addEventListener('cancel',e=>e.preventDefault());
+$('lo').onclick=async()=>{const n=$('ln').value.trim(),c=$('lp').value.trim();if(!n)return $('le').textContent='請填名字';if(!c)return $('le').textContent='請填共用密碼，或改用完整的分享連結開';
+ me={n,c};ls.set('me',me);$('le').textContent='';$('lo').disabled=true;$('lo').textContent='連線中';while(pulling)await new Promise(r=>setTimeout(r,200));const ok=await pull();$('lo').disabled=false;$('lo').textContent='進入';if(ok)$('lg').close();else $('le').textContent=err||'目前連不上，請再試一次'};
+$('lp').onkeydown=e=>{if(e.key==='Enter')$('lo').click()};$('who').onclick=()=>login();
+function name(id){const [a,b,c]=id.split('-'),t=T.find(t=>'s'+t.n===a);for(const f of t.fl)for(const k of f.t)if('r'+k.r===b&&k.r)return t.k+' '+f.f+' '+k.n+(c?' '+k.u.find(u=>u[0]===c)[1]:'')}
+const say=r=>!r||r.reset?'照原表':(r.g||(r.s?[r]:[])).map(x=>rg(x.s,x.e)+(x.e?'':' 開始')).join('、')||'清空';
+function ask(){const id=clash()[0];if(!id||$('cf').open||$('lg').open||$('dg').open||$('hs').open)return;const s=srv[id],who=s?s.n:'原表';
+ $('ct').textContent=name(id)+'：'+who+'記的是「'+say(s)+'」，你記的是「'+say(pend[id])+'」。要留哪一個？';$('cs').textContent='留'+who+'的';$('cm').textContent='用我的';
+ const end=()=>{safe=ls.set('pend',pend);$('cf').close();draw();flush();setTimeout(ask,0)};
+ $('cs').onclick=()=>{delete pend[id];end()};$('cm').onclick=()=>{pend[id]={...val(pend[id]),b:srv[id]?srv[id].r:0};end()};$('cf').showModal()}
+$('dg').addEventListener('close',()=>setTimeout(()=>{draw();ask()},0));$('cf').addEventListener('cancel',e=>e.preventDefault());
+setInterval(()=>{if(!document.hidden&&auth)waiting().length?flush():pull()},30000);addEventListener('online',()=>pull());
+addEventListener('beforeunload',e=>{if(Object.keys(pend).length)e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth)pull()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dg').open)draw()});
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){ui.tab=+b.dataset.i;keep.clear();ls.set('ui',ui);draw()}};
+$('fl').onclick=e=>{const b=e.target.closest('button');if(b){ui.fl=b.dataset.f;keep.clear();ls.set('ui',ui);draw();const y=$('m').offsetTop-$('bar').offsetHeight;if(scrollY>y)scrollTo(0,y)}};
+$('mS').onclick=()=>{mode='s';draw()};$('mE').onclick=()=>{mode='e';draw()};
+$('day').onchange=()=>{const v=$('day').value;picked=v&&v!==today()?v:null;$('day').blur();draw()};
+const out=(...a)=>a.some(d=>d&&(d<D0||d>D1))?'。這張表的日期格只有 2026/11/15 到 2027/7/31，超出的部分匯出時塗不上':'';
+$('m').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=T[ui.tab],[fi,ki]=b.closest('.c').dataset.k.split('.'),f=t.fl[fi],k=f.t[ki],d=day(),nm=`${f.f} ${k.n}`;
+ if(b.dataset.u){const u=k.u[b.dataset.u],v=uv(t,k,u),id=uid(t,k,u[0]);
+  if(mode==='s'&&!v.s)return put({[id]:{s:d,e:null}},`${u[1]} 開始 ${md(d)}`);
+  if(mode==='e'&&v.s&&!v.e&&d>=v.s)return put({[id]:{s:v.s,e:d}},`${u[1]} 完成 ${md(d)}`);
+  return edit(`${nm}　${u[1]}`,v.s,v.e,(s,e)=>put({[id]:{s,e}},'已更新'),()=>put({[id]:{reset:true}},'已還原成原表'),srv[id],id)}
+ if('all'in b.dataset){const ch={};let n=0;for(const u of k.u){const v=uv(t,k,u);if(mode==='s'?!v.s:v.s&&!v.e&&d>=v.s){ch[uid(t,k,u[0])]=mode==='s'?{s:d,e:null}:{s:v.s,e:d};n++}}return n?put(ch,`${n} 戶${mode==='s'?'開始':'完成'} ${md(d)}`):toast(mode==='s'?'每一戶都有開始日期了':'沒有「已開始、未完成」的戶別')}
+ const g=gv(t,k),id=gid(t,k);
+ if('add'in b.dataset)return put({[id]:{g:[...g,{s:d,e:null}]}},`${k.n} 開始 ${md(d)}${out(d)}`);
+ if('end'in b.dataset){const i=g.findIndex(x=>!x.e);if(d<g[i].s)return toast('完成日期早於開始日期，請檢查上面的日期');g[i].e=d;return put({[id]:{g}},`${k.n} 完成 ${md(d)}${out(d)}`)}
+ const i=+b.dataset.g;edit(nm,g[i].s,g[i].e,(s,e)=>{if(s)g[i]={s,e};else g.splice(i,1);put({[id]:{g}},'已更新'+out(s,e))},()=>put({[id]:{reset:true}},'已還原成原表'),srv[id],id)};
+function edit(h,s,e,save,reset,r,id){$('hc').onclick=()=>{$('dg').close();hist(id)};$('by').textContent=r&&r.n&&r.t?'上次：'+r.n+'，'+r.t.slice(5,16).replace('-','/'):'';$('dt').textContent=h;$('ds').value=s||'';$('de').value=e||'';$('er').textContent='';$('ok').onclick=()=>{const a=$('ds').value||null,b=$('de').value||null;if(!a)return $('er').textContent='請填開始日期，或按「清空」';if(b&&b<a)return $('er').textContent='完成日期不能早於開始日期';$('dg').close();save(a,b)};$('cl').onclick=()=>{$('dg').close();save(null,null)};$('rs').onclick=()=>{$('dg').close();reset()};$('no').onclick=()=>$('dg').close();$('dg').showModal()}
+const load=async()=>{if(parts)return parts;const r=await api('apiParts',me.c);if(r.err)throw r;const z=await JSZip.loadAsync(r.z,{base64:true});return parts=JSON.parse(await z.file('parts.json').async('string'))};
+const col=i=>{let s='';for(i++;i;i=(i-1)/26|0)s=String.fromCharCode(65+(i-1)%26)+s;return s};
+async function make(){const X=Object.fromEntries((await load()).map(p=>[p[0],p[2]]));let S=X['xl/sharedStrings.xml'],n=+/uniqueCount="(\d+)"/.exec(S)[1],si='',ix={},used=0,ch=0,miss=[];
+ const str=v=>{used++;if(!(v in ix)){ix[v]=n++;si+=`<si><t>${esc(v)}</t></si>`}return ix[v]};
+ for(const t of T){const p=`xl/worksheets/sheet${t.n}.xml`;let x=X[p].replace(/<row r="(\d+)"[^>]*[^\/]>.*?<\/row>/gs,(q,r)=>q.replace(/\{(\d+),(\d+),(\d+)\}/g,(_,c,s,n)=>{let o='';for(let i=0;i<+n;i++)o+=`<c r="${col(+c-1+i)}${r}" s="${s}"/>`;return o}));
+  const R=x.split(/(?=<row r=")/),at=new Map(R.map((y,i)=>[+(/^<row r="(\d+)"/.exec(y)||[])[1],i]));
+  const cell=(ref,fn)=>{const q=at.get(+/\d+/.exec(ref)[0]),y=R[q]||'',m=new RegExp(`<c r="${ref}"([^>]*?)(?:/>|>.*?</c>)`).exec(y);if(!m)throw new Error(ref);const s=+(/ s="(\d+)"/.exec(m[1])||[0,0])[1];R[q]=y.slice(0,m.index)+fn(s,m[0])+y.slice(m.index+m[0].length)};
+  for(const f of t.fl)for(const k of f.t){if(!k.r)continue;
+   if(t.inn){for(const u of k.u){const r=rec(uid(t,k,u[0]));if(!r||r.reset)continue;const v=uv(t,k,u),w=orig(u[2]);if(v.s===w.s&&v.e===w.e)continue;ch++;const ref=u[0]+k.r;cell(ref,s=>v.s?`<c r="${ref}" s="${M.cen[s]}" t="s"><v>${str(rg(v.s,v.e))}</v></c>`:`<c r="${ref}" s="${s}"/>`)}}
+   else{const r=rec(gid(t,k));if(!r||r.reset)continue;const g=gv(t,k),set=a=>{const q=new Set;for(const y of a)for(let i=Math.max(0,dn(y.s)),z=Math.min(ND-1,dn(y.e||y.s));i<=z;i++)q.add(i);return q},A=set(g),B=set(k.o.map(y=>({s:y[0],e:y[1]})));
+    if(out(...g.flatMap(y=>[y.s,y.e])))miss.push(`${t.k} ${f.f} ${k.n}`);let c=0;
+    for(let i=0;i<ND;i++)if(A.has(i)!==B.has(i)){c=1;const ref=col(i+3)+k.r;cell(ref,(s,o)=>o.replace(/ s="\d+"/,` s="${A.has(i)?M.on[s]:M.off[s]}"`))}ch+=c}}
+  X[p]=R.join('')}
+ if(si)X['xl/sharedStrings.xml']=S.replace(/uniqueCount="\d+"/,`uniqueCount="${n}"`).replace(/ count="(\d+)"/,(_,c)=>` count="${+c+used}"`).replace('</sst>',si+'</sst>');
+ const z=new JSZip;for(const [p,e] of parts)z.file(p,X[p],{createFolders:false,base64:e==='b'});return{blob:await z.generateAsync({type:'blob',compression:'DEFLATE'}),ch,miss}}
+self.__make=make;
+$('ex').onclick=async()=>{const b=$('ex');if(/\bLine\//i.test(navigator.userAgent))return toast('LINE 裡面不能下載，請按右上角選「用其他瀏覽器開啟」再匯出');
+ b.disabled=true;b.textContent='產生中';try{await pull();const q=await make(),d=today(),a=document.createElement('a');a.href=URL.createObjectURL(q.blob);a.download=`標準層及小工區工作節點-${d.slice(0,4)-1911}${d.slice(5).replace('-','')}修正.xlsx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ toast(`已匯出，共更新 ${q.ch} 處${ready&&!err?'':'（目前連不上，可能少了別人的紀錄）'}${q.miss.length?'。超出日期格、沒塗完整的有：'+q.miss.join('、'):''}`)}
+ catch(e){toast('匯出失敗，請確認網路後再試一次')}finally{b.disabled=false;b.textContent='匯出 Excel'}};
+draw();(async()=>{const k=await new Promise(r=>{setTimeout(()=>r(''),4000);if(!inG)return r(new URLSearchParams(location.hash.slice(1)).get('k')||'');try{google.script.url.getLocation(l=>r(new URLSearchParams(l.hash||'').get('k')||''))}catch(e){r('')}});
+ if(k){linked=true;me={n:me.n,c:k};ls.set('me',me)}if(me.n&&me.c)pull();else login()})();
+}
+</script></body></html>
